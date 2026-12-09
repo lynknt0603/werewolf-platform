@@ -1,0 +1,27 @@
+:root {
+  --bg-main: #000000;
+  --bg-surface: #060709;
+  --bg-panel: #0d1014;
+  --bg-item: #11161c;
+  --bg-item-hover: #161d24;
+  --border-color: #293440;
+  --border-subtle: #1a212a;
+  --slate-blue: #6f8195;
+  --slate-blue-soft: #465666;
+  --accent-red: #b84731;
+  --accent-red-hover: #c9533c;
+  --ink-primary: #f1f4f8;
+  --ink-secondary: #99a5b2;
+  --ink-muted: #7b8794;
+  --faction-village: #6f8195;
+  --faction-wolf: #b84731;
+  --faction-switch: #8e7750;
+  --faction-third: #7e6685;
+
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 12px;
+
+  --font-sans: 'Inter', 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont,
+    Roboto, Arial, sans-serif;
+}

@@ -1,0 +1,30 @@
+.tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 7px;
+  border-radius: 4px;
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  border: 1px solid var(--border-color);
+  white-space: nowrap;
+}
+
+.compact {
+  padding: 2px 5px;
+  font-size: 9px;
+}
+
+.character {
+  border-color: #5b4d38;
+  background-color: #16130e;
+  color: #d6c29d;
+}
+
+.ultimate {
+  border-color: #6d4c91;
+  background-color: #1a1126;
+  color: #d5b8f5;
+}

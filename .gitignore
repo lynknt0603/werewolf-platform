@@ -1,0 +1,24 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+dist-ssr/
+
+# Local env & cache
+*.local
+.env
+.env.*
+.vite/
+
+# Reference docs (PDF & raw card duplicates already in src/assets/cards)
+docs/
+
+# OS & Editor
+.DS_Store
+Thumbs.db
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?

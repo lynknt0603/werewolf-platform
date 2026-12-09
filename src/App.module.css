@@ -1,0 +1,141 @@
+.root {
+  position: relative;
+  min-height: 100dvh;
+  background-color: var(--bg-main);
+  overflow-x: hidden;
+}
+
+.backdrop {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  overflow: hidden;
+}
+
+.moon {
+  position: absolute;
+  top: 38px;
+  right: 8%;
+  width: 170px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 42% 38%,
+    rgba(111, 129, 149, 0.22),
+    rgba(70, 86, 102, 0.08) 48%,
+    transparent 74%
+  );
+}
+
+.forest {
+  position: absolute;
+  bottom: -2px;
+  left: 0;
+  width: 100%;
+  height: 28%;
+  opacity: 0.28;
+}
+
+.frame {
+  position: relative;
+  z-index: 1;
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 0 14px;
+}
+
+@media (min-width: 640px) {
+  .frame {
+    padding: 0 24px;
+  }
+}
+
+.header {
+  height: 68px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  user-select: none;
+  min-width: 0;
+}
+
+.brandMark {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  padding: 3px;
+  border: 1px solid var(--border-color);
+  border-radius: 50%;
+  background-color: var(--bg-panel);
+  overflow: hidden;
+}
+
+.brandIcon {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.brandTitle {
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  font-size: 15px;
+  color: var(--ink-primary);
+  line-height: 1.1;
+}
+
+.brandCaption {
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  color: var(--ink-secondary);
+  margin-top: 2px;
+}
+
+.nav {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-subtle);
+  background-color: var(--bg-panel);
+}
+
+.navBtn {
+  min-height: 40px;
+  padding: 0 12px;
+  border-radius: 7px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--ink-secondary);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.navBtnActive {
+  background-color: var(--bg-item);
+  border-color: var(--border-color);
+  color: var(--ink-primary);
+}
+
+.navBtn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.main {
+  min-width: 0;
+}

@@ -1,0 +1,43 @@
+.badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 8px;
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: 0.02em;
+  border: 1px solid var(--border-color);
+  background-color: var(--bg-panel);
+  color: var(--ink-secondary);
+  white-space: nowrap;
+}
+
+.compact {
+  padding: 2px 6px;
+  font-size: 10px;
+}
+
+.village {
+  border-color: #36495c;
+  background-color: #0e161f;
+  color: #9cb3c9;
+}
+
+.wolf {
+  border-color: #6b2e23;
+  background-color: #1c0f0e;
+  color: #e08a79;
+}
+
+.switcher {
+  border-color: #5a4c33;
+  background-color: #17140e;
+  color: #cbb58c;
+}
+
+.third {
+  border-color: #514159;
+  background-color: #16111a;
+  color: #bfa8cc;
+}
