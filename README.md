@@ -1,95 +1,192 @@
-# Ma Sói — Ultimate Werewolf Deluxe Edition (Chia Bài Offline)
+# Ma Sói — Werewolf Offline Card Dealer
 
-Ứng dụng web Mobile First hỗ trợ chia bài cho trò chơi **Ma Sói Ultimate Werewolf Deluxe Edition** trong các buổi chơi board game trực tiếp trên cùng một điện thoại.
+A mobile-first Progressive Web App (PWA) for secret role dealing in in-person **Werewolf** (*Ultimate Werewolf Deluxe Edition* & *Character* expansions) sessions. Built as a zero-backend static client, it supports both single-device **pass-and-play** dealing and optional **stateless QR card sharing** so players can view and conceal their assigned role on their own phones.
 
-## Tính năng chính
+> **Localization note:** The application UI and role compendium are written in Vietnamese to serve local tabletop groups, with full bilingual (Vietnamese & English) search support.
 
-- **Thiết lập bộ bài**: Chọn vai trò với ảnh thẻ bài thật, xem số lượng theo từng phe (`Phe Dân Làng`, `Phe Ma Sói`, `Đổi Phe`, `Phe Thứ 3`), tìm kiếm tiếng Việt/tiếng Anh (không phân biệt dấu), lọc theo phe, xóa lựa chọn và tự động lưu cấu hình thiết lập gần nhất vào `localStorage`.
-- **Quy tắc số lượng chuẩn xác**:
-  - `Dân Làng` (`villager`) và `Ma Sói` (`werewolf`): không giới hạn số lượng tối đa riêng.
-  - Tất cả 38 nhân vật còn lại (bao gồm biến thể Sói như `Sói Con`, `Sói Đại Ca`, `Sói Tuyết`, `Nanh Sói`, `Sói Ăn Chay`, `Chó Sói`, `Sói Cô Đơn`...): tối đa `1` thẻ.
-- **Xáo bài Fisher–Yates**: Xáo bài ngẫu nhiên đồng đều, giữ nguyên số lượng thẻ, mỗi lá có `instanceId` riêng.
-- **Chia bài bảo mật 4 trạng thái**:
-  - **Chưa xem bài**: Chỉ hiển thị mặt sau lá bài, không render thông tin vai trò vào DOM.
-  - **Đang xem bài**: Hiển thị ảnh thẻ bài thật (`object-fit: contain`), tên tiếng Việt, tên tiếng Anh, phe, năng lực và lưu ý.
-  - **Đã ẩn bài**: Ẩn hoàn toàn vai trò khỏi DOM; hỗ trợ **Xem lại thẻ bài** hoặc **Chuyển người chơi tiếp theo** (luôn bắt đầu ở trạng thái úp bài, không cho quay lại người trước).
-  - **Hoàn thành**: Hiển thị tổng số người đã nhận bài (không lộ danh sách phân phối), cho phép **Chơi ván mới** hoặc **Quay về thiết lập**.
-  - Tự động ẩn thẻ bài đang mở khi chuyển tab hoặc đưa trình duyệt xuống nền.
-- **Thư viện 40 nhân vật**: Lưới thẻ bài responsive với ảnh thật, lazy loading, tìm kiếm, lọc theo phe và modal chi tiết (tự động khóa trong lúc đang chia bài).
-- **Hỗ trợ Offline (PWA)**: Toàn bộ ảnh thẻ bài, font `Inter` và mã nguồn được đóng gói nội bộ cùng Service Worker (`vite-plugin-pwa`).
+---
 
-## Cấu trúc mã nguồn
+## Core Capabilities
+
+### Deck Setup & Validation
+- **49 Built-in Roles:** Curated role catalog with authentic card artwork, bilingual titles, faction metadata, abilities, and moderator notes across *Ultimate* and *Character* editions.
+- **Live Composition Metrics:** Real-time player count, active role count, and per-faction breakdown (`Villagers`, `Werewolves`, `Alignment-Shifting`, `Third-Party`).
+- **Multi-Criteria Filtering & Search:** Combine multiple edition (`Character`, `Ultimate`) and faction filters alongside Unicode NFD diacritic-insensitive search across Vietnamese and English role names.
+- **Strict Role Quantity Invariants:**
+  - `Villager` (`villager`) and `Werewolf` (`werewolf`): uncapped (`maxQuantity: null`).
+  - `Mason` (`mason` / *Sinh Đôi*): strictly paired (`maxQuantity: 2`, `quantityStep: 2` — toggles `0 ↔ 2`).
+  - All other 46 special roles and Werewolf variants: capped at `1` copy per deck.
+- **Safe Persistence:** Automatically saves only the host's last deck configuration and QR preference to `localStorage` (sanitized on load). Active decks and role assignments are never persisted to disk.
+
+### Privacy-First Pass-and-Play Dealing
+- **Unbiased Shuffling:** Uses Fisher–Yates backed by Web Crypto (`crypto.getRandomValues`, with `Math.random` fallback) and assigns each dealt card a unique `instanceId`.
+- **Zero-Leak DOM Rendering:** Role artwork, names, and abilities are never mounted in the DOM while a card is `unrevealed` or `hidden`.
+- **Enforced Turn Flow:** Players cannot advance until the current card has been revealed and hidden (or its personal QR has been opened), cannot backtrack to previous players, and always receive the next turn face-down. The role library tab is locked for the duration of a deal.
+- **Background Auto-Hide Guard:** Listens to `visibilitychange` and `window.blur` to immediately conceal any exposed card when switching apps/tabs or locking the screen.
+- **Ephemeral Session Memory:** The shuffled deck is wiped from memory as soon as dealing completes or is canceled.
+
+### Stateless Offline QR Card Sharing
+- Optional host setting (**Sinh QR offline**) that renders a personal QR code for the active player during dealing, plus a one-tap link copy action.
+- Encodes `{ v, p, r }` (version, player number, role ID) into a salted, XOR-obfuscated Base64URL hash token (`#qr=<token>`). Camera link previews never expose role names in plaintext, and identical roles receive distinct QR codes.
+- Scanning opens a standalone card view (`QrCardView`) on the player's own device with reveal/hide toggles and the same background auto-hide privacy guard—requiring no backend or WebSocket room.
+- Automatically detects `localhost` / loopback hosts and warns the host to use a LAN IP or deployed URL for cross-device scanning.
+
+### Role Compendium & Offline PWA
+- **49-Card Reference Library:** Responsive card grid with lazy-loaded artwork, faction/edition badges, filtering, and detail modals.
+- **Installable & Offline-Ready:** Self-hosted `Inter` font (`@fontsource/inter`), bundled card imagery, and Workbox precaching via `vite-plugin-pwa` (`registerType: 'autoUpdate'`).
+
+---
+
+## Architecture Overview
+
+Domain rules and dealing state transitions are encapsulated behind a storage- and transport-agnostic `GameService` contract (`src/services/game/gameService.ts`), decoupling game logic from React components. This allows an online multiplayer implementation (e.g., Supabase Realtime) to adopt the same interface without rewriting the UI layer.
+
+### Dealing Lifecycle
+
+```text
+Session lifecycle:
+  setup ──(startDealing)──▶ dealing ──(final player)──▶ completed
+    ▲                         │                             │
+    └───────(resetToSetup)────┴───────(resetToSetup)────────┘
+                              ▲                             │
+                              └───────(startNewDeal)────────┘
+
+Per-player turn (inside dealing):
+  unrevealed ──(reveal)──▶ revealing ──(hide / blur)──▶ hidden ──(nextPlayer)──▶ next turn
+      │                        ▲                          │
+      │                        └────────(review)──────────┘
+      └──(openQr, optional)──▶ QR code ──(nextPlayer)───▶ next turn
+```
+
+### Project Structure
 
 ```text
 src/
-  assets/cards/           # 40 ảnh thẻ bài PNG từ Ultimate Werewolf Deluxe Edition
-  components/             # UI components tái sử dụng (CardImage, RoleCard, CardBack, ...)
-  data/roles.ts           # Nguồn dữ liệu tập trung 40 nhân vật
-  features/
-    offline/
-      setup/              # Màn hình thiết lập bộ bài
-      dealing/            # Màn hình chia bài 3 trạng thái
-      completed/          # Màn hình hoàn tất chia bài
-    library/              # Thư viện tra cứu bộ thẻ bài
-  hooks/useOfflineGame.ts # React hook kết nối GameService + bảo vệ ẩn bài khi background
-  services/game/
-    gameService.ts        # Interface chung để dễ mở rộng OnlineGameService (Supabase)
-    offlineGameService.ts # Logic chia bài offline trong bộ nhớ
-  styles/                 # Design tokens & global CSS (Mobile First)
-  types/                  # TypeScript types cho Role & Game state
-  utils/                  # Fisher-Yates shuffle, validation, localStorage, text search
+├── assets/cards/             # 49 card artworks + card back asset
+├── components/               # Reusable UI primitives (CardImage, RoleCard, CardBack,
+│                             # QrCardDisplay, RoleDetailModal, QuantitySelector, badges)
+├── data/
+│   └── roles.ts              # Canonical 49-role catalog & default 8-player setup
+├── features/
+│   ├── library/              # Searchable/filterable role compendium screen
+│   └── offline/
+│       ├── setup/            # Deck configuration & live faction statistics
+│       ├── dealing/          # Multi-state secret dealing stage
+│       ├── completed/        # Post-deal summary (zero role exposure)
+│       └── qr/               # Hash-routed personal card viewer (#qr=<token>)
+├── hooks/
+│   └── useOfflineGame.ts     # React adapter over OfflineGameService + privacy listeners
+├── services/game/
+│   ├── gameService.ts        # Shared GameService interface & GamePublicState contract
+│   └── offlineGameService.ts # In-memory pass-and-play state machine
+├── styles/                   # Design tokens (tokens.css) & mobile-first global styles
+├── types/                    # Domain TypeScript definitions (Role, GamePhase, payloads)
+└── utils/                    # Fisher-Yates shuffle, validation/clamping, QR codec,
+                              # localStorage persistence, diacritic-insensitive search
 ```
 
-## Cài đặt & chạy local
+---
 
-Yêu cầu Node.js >= 18 và npm.
+## Tech Stack
+
+| Layer | Technology |
+| --- | --- |
+| Framework & Language | React 18, TypeScript 5.6 |
+| Build & PWA | Vite 6, `vite-plugin-pwa` (Workbox) |
+| Styling & Assets | CSS Modules, CSS Custom Properties, `@fontsource/inter`, `lucide-react` |
+| QR Generation | `qrcode` (client-side data URL rendering) |
+| Testing | Vitest 2, React Testing Library, `jsdom` |
+
+---
+
+## Getting Started
+
+### Prerequisites
+
+- **Node.js** `>= 18`
+- **npm** `>= 9`
+
+### Installation & Development
 
 ```bash
-# 1. Cài đặt dependencies
+# Install dependencies
 npm install
 
-# 2. Chạy server development
+# Start local development server
 npm run dev
 
-# 3. Chạy unit test & UI integration test
-npm test
-
-# 4. Build production (kiểm tra TypeScript + Vite + PWA)
-npm run build
-
-# 5. Xem trước bản build production ở local
-npm run preview
+# Expose dev server on your local network (required to scan QR codes from other phones)
+npm run dev -- --host
 ```
 
-## Deploy Static Website
+### Available Scripts
 
-Ứng dụng build ra thư mục `dist/` hoàn toàn tĩnh, không cần backend.
+| Command | Description |
+| --- | --- |
+| `npm run dev` | Starts the Vite development server with HMR. |
+| `npm test` | Runs the full unit and UI integration test suite once (`vitest run`). |
+| `npm run test:watch` | Runs Vitest in interactive watch mode. |
+| `npm run build` | Type-checks via `tsc -b` and produces the production bundle + PWA assets in `dist/`. |
+| `npm run preview` | Serves the production build locally for verification. |
 
-### Vercel / Cloudflare Pages
+---
 
-- **Build command**: `npm run build`
-- **Output directory**: `dist`
+## Testing
+
+Tests are written with Vitest and React Testing Library under `jsdom`:
+
+- **[`src/services/game/offlineGameService.test.ts`](src/services/game/offlineGameService.test.ts)** — Verifies quantity caps, paired-step clamping (`mason`), sanitization of untrusted `localStorage` data, Fisher–Yates cardinality invariants, dealing state transitions, and memory wiping on completion/reset.
+- **[`src/utils/qrCardCodec.test.ts`](src/utils/qrCardCodec.test.ts)** — Verifies salted token encoding/decoding, non-leakage of plaintext role IDs, malformed/unknown role rejection, and `#qr=` hash URL parsing.
+- **[`src/App.test.tsx`](src/App.test.tsx)** — End-to-end UI tests covering deck setup controls, multi-filter behavior, DOM privacy guarantees across the full dealing flow, and QR card view rendering.
+
+Run all checks before opening a pull request:
+
+```bash
+npm test && npm run build
+```
+
+---
+
+## Deployment
+
+The build produces a self-contained static bundle in `dist/` with no server-side runtime dependencies.
+
+### Vercel
+
+Pre-configured via [`vercel.json`](vercel.json) with immutable caching for hashed `/assets/*` and `max-age=0, must-revalidate` headers for `/sw.js` and `/manifest.webmanifest`:
+
+- **Framework Preset:** `Vite`
+- **Build Command:** `npm run build`
+- **Output Directory:** `dist`
+
+### Cloudflare Pages
+
+- **Build Command:** `npm run build`
+- **Build Output Directory:** `dist`
 
 ### GitHub Pages
 
-Mặc định `vite.config.ts` dùng `base: './'` (tương thích cả root domain lẫn subpath). Nếu muốn đặt `base` tường minh theo tên repository trên GitHub Pages, thiết lập biến môi trường `VITE_BASE_PATH`:
+`vite.config.ts` defaults to `base: './'`, which works for both root domains and repository subpaths. To pin an explicit subpath, set `VITE_BASE_PATH` at build time:
 
 ```bash
-VITE_BASE_PATH=/ten-repo/ npm run build
+VITE_BASE_PATH=/werewolf-platform/ npm run build
 ```
 
-Sau đó deploy thư mục `dist/` lên nhánh `gh-pages` hoặc dùng GitHub Actions.
+Deploy the resulting `dist/` directory via `gh-pages` or a GitHub Actions workflow.
 
-## Hướng dẫn bổ sung nhân vật mới
+---
 
-1. Thêm file ảnh thẻ bài (PNG/WebP/JPG giữ nguyên tỷ lệ gốc) vào `src/assets/cards/`.
-2. Import ảnh đó trong `src/data/roles.ts`.
-3. Thêm một object mới vào mảng `ROLES` theo đúng interface `Role`:
-   - `id`: chuỗi định danh duy nhất (dạng `kebab-case`).
-   - `name`: tên tiếng Việt.
-   - `englishName`: tên tiếng Anh trên thẻ bài.
-   - `faction`: một trong `'Phe Dân Làng' | 'Phe Ma Sói' | 'Đổi Phe' | 'Phe Thứ 3'`.
-   - `image`: biến import ảnh từ `src/assets/cards/`.
-   - `description`, `abilities`, `notes`: mô tả chức năng và lưu ý bằng tiếng Việt.
-   - `maxQuantity`: đặt `1` cho tất cả vai trò đặc biệt (chỉ `villager` và `werewolf` để `null`).
-4. Chạy `npm test` và `npm run build` để kiểm tra lại bộ quy tắc và đóng gói PWA.
+## Extending the Role Catalog
+
+1. Add the card artwork (PNG, WebP, or JPG preserving its native aspect ratio) to `src/assets/cards/`.
+2. Import the asset in [`src/data/roles.ts`](src/data/roles.ts).
+3. Append a new entry to `ROLES` conforming to the `Role` interface in [`src/types/role.ts`](src/types/role.ts):
+   - `id`: Unique `kebab-case` identifier.
+   - `name`: Vietnamese display name.
+   - `englishName`: Official English card title.
+   - `faction`: `'Phe Dân Làng' | 'Phe Ma Sói' | 'Đổi Phe' | 'Phe Thứ 3'`.
+   - `tags`: Edition tags (`Array<'character' | 'ultimate'>`, or `[]` if untagged).
+   - `image`: Static asset import from `src/assets/cards/`.
+   - `description`, `abilities`, `notes?`: Vietnamese role summary, night/day abilities, and optional edge-case notes.
+   - `maxQuantity`: `1` for standard unique roles (`null` is reserved for `villager` and `werewolf`; custom caps/pairs can also set `quantityStep`).
+4. Run `npm test && npm run build` to verify catalog invariants, UI rendering, and Workbox precache size limits (currently `3 MiB` per file in `vite.config.ts`).
