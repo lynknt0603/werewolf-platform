@@ -39,6 +39,7 @@ export function App() {
     hideCard,
     openQr,
     closeQr,
+    previousPlayer,
     nextPlayer,
     resetToSetup,
     startNewDeal,
@@ -161,12 +162,15 @@ export function App() {
               visibleCard={state.visibleCard}
               offlineQrEnabled={offlineQrEnabled}
               isQrOpen={state.isQrOpen}
+              canGoPreviousPlayer={state.canGoPreviousPlayer}
               canAdvancePlayer={state.canAdvancePlayer}
+              hasViewedCurrentPlayer={state.hasViewedCurrentPlayer}
               currentQrToken={state.currentQrToken}
               onReveal={revealCard}
               onHide={hideCard}
               onOpenQr={openQr}
               onCloseQr={closeQr}
+              onPreviousPlayer={previousPlayer}
               onNextPlayer={nextPlayer}
               onCancelDeal={resetToSetup}
             />

@@ -48,6 +48,7 @@ export class OfflineGameService implements GameService {
   private isQrOpen = false;
   private qrOpenedForCurrentPlayer = false;
   private currentQrTokenCache: string | null = null;
+  private viewedPlayerIndices = new Set<number>();
 
   constructor(options: OfflineGameServiceOptions = {}) {
     this.roles = options.roles ?? ROLES;
@@ -60,9 +61,18 @@ export class OfflineGameService implements GameService {
   }
 
   getState(): GamePublicState {
+    const hasViewedCurrentPlayer =
+      this.phase === 'dealing' && this.viewedPlayerIndices.has(this.currentIndex);
+    const canGoPreviousPlayer =
+      this.phase === 'dealing' &&
+      this.currentIndex > 0 &&
+      this.cardViewState !== 'revealing';
     const canAdvancePlayer =
       this.phase === 'dealing' &&
-      (this.cardViewState === 'hidden' || this.qrOpenedForCurrentPlayer);
+      this.cardViewState !== 'revealing' &&
+      (this.cardViewState === 'hidden' ||
+        this.qrOpenedForCurrentPlayer ||
+        hasViewedCurrentPlayer);
 
     return {
       phase: this.phase,
@@ -72,7 +82,9 @@ export class OfflineGameService implements GameService {
       cardViewState: this.cardViewState,
       visibleCard: this.buildVisibleCardPayload(),
       isQrOpen: this.isQrOpen,
+      canGoPreviousPlayer,
       canAdvancePlayer,
+      hasViewedCurrentPlayer,
       currentQrToken: this.isQrOpen ? this.currentQrTokenCache : null,
     };
   }
@@ -145,6 +157,7 @@ export class OfflineGameService implements GameService {
     this.isQrOpen = false;
     this.qrOpenedForCurrentPlayer = false;
     this.currentQrTokenCache = null;
+    this.viewedPlayerIndices.clear();
     this.phase = 'dealing';
 
     return validation;
@@ -170,6 +183,7 @@ export class OfflineGameService implements GameService {
       return false;
     }
     this.cardViewState = 'hidden';
+    this.viewedPlayerIndices.add(this.currentIndex);
     return true;
   }
 
@@ -189,6 +203,7 @@ export class OfflineGameService implements GameService {
     }
     this.isQrOpen = true;
     this.qrOpenedForCurrentPlayer = true;
+    this.viewedPlayerIndices.add(this.currentIndex);
     return true;
   }
 
@@ -200,11 +215,30 @@ export class OfflineGameService implements GameService {
     return true;
   }
 
+  previousPlayer(): boolean {
+    if (
+      this.phase !== 'dealing' ||
+      this.currentIndex <= 0 ||
+      this.cardViewState === 'revealing'
+    ) {
+      return false;
+    }
+
+    this.currentIndex -= 1;
+    this.cardViewState = 'unrevealed';
+    this.isQrOpen = false;
+    this.qrOpenedForCurrentPlayer = false;
+    this.currentQrTokenCache = null;
+    return true;
+  }
+
   nextPlayer(): boolean {
     // Allowed once the current player has viewed & hidden their card OR opened their personal QR.
     const canAdvance =
-      this.cardViewState === 'hidden' ||
-      (this.qrOpenedForCurrentPlayer && this.cardViewState !== 'revealing');
+      this.cardViewState !== 'revealing' &&
+      (this.cardViewState === 'hidden' ||
+        this.qrOpenedForCurrentPlayer ||
+        this.viewedPlayerIndices.has(this.currentIndex));
     if (this.phase !== 'dealing' || !canAdvance) {
       return false;
     }
@@ -217,6 +251,7 @@ export class OfflineGameService implements GameService {
       this.isQrOpen = false;
       this.qrOpenedForCurrentPlayer = false;
       this.currentQrTokenCache = null;
+      this.viewedPlayerIndices.clear();
       // Wipe dealt role assignments from memory once dealing completes.
       this.deck = [];
       return true;
@@ -239,6 +274,7 @@ export class OfflineGameService implements GameService {
     this.isQrOpen = false;
     this.qrOpenedForCurrentPlayer = false;
     this.currentQrTokenCache = null;
+    this.viewedPlayerIndices.clear();
   }
 
   startNewDeal(): ValidationResult {
@@ -248,6 +284,7 @@ export class OfflineGameService implements GameService {
     this.isQrOpen = false;
     this.qrOpenedForCurrentPlayer = false;
     this.currentQrTokenCache = null;
+    this.viewedPlayerIndices.clear();
     return this.startDealing();
   }
 

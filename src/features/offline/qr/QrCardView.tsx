@@ -1,7 +1,11 @@
 import { useEffect, useState } from 'react';
 import { AlertCircle, Eye, EyeOff, Home, RotateCcw } from 'lucide-react';
 import { CardBack } from '../../../components/CardBack/CardBack';
-import { RoleCard } from '../../../components/RoleCard/RoleCard';
+import {
+  RoleCardArtwork,
+  RoleCardSummary,
+  RoleCardTips,
+} from '../../../components/RoleCard/RoleCard';
 import { ROLE_BY_ID } from '../../../data/roles';
 import { decodeQrCardToken } from '../../../utils/qrCardCodec';
 import styles from './QrCardView.module.css';
@@ -17,12 +21,21 @@ export function QrCardView({ token, onExitToHome }: QrCardViewProps) {
 
   const [isRevealed, setIsRevealed] = useState(false);
   const [hasViewedOnce, setHasViewedOnce] = useState(false);
+  const [isTipsOpen, setIsTipsOpen] = useState(false);
 
   // Reset visibility when token changes
   useEffect(() => {
     setIsRevealed(false);
     setHasViewedOnce(false);
+    setIsTipsOpen(false);
   }, [token]);
+
+  // Collapse tips whenever the card is hidden
+  useEffect(() => {
+    if (!isRevealed) {
+      setIsTipsOpen(false);
+    }
+  }, [isRevealed]);
 
   // Privacy guard: auto-hide role when user switches tab or locks phone
   useEffect(() => {
@@ -104,7 +117,10 @@ export function QrCardView({ token, onExitToHome }: QrCardViewProps) {
 
         <div className={styles.cardViewport}>
           {isRevealed ? (
-            <RoleCard role={role} />
+            <>
+              <RoleCardArtwork role={role} />
+              <RoleCardSummary role={role} />
+            </>
           ) : (
             <CardBack
               label={
@@ -118,14 +134,23 @@ export function QrCardView({ token, onExitToHome }: QrCardViewProps) {
 
         <div className={styles.actions}>
           {isRevealed ? (
-            <button
-              type="button"
-              className={`${styles.actionBtn} ${styles.primaryBtn}`}
-              onClick={() => setIsRevealed(false)}
-            >
-              <EyeOff size={18} aria-hidden="true" />
-              <span>Ẩn thẻ bài</span>
-            </button>
+            <>
+              <button
+                type="button"
+                className={`${styles.actionBtn} ${styles.primaryBtn}`}
+                onClick={() => setIsRevealed(false)}
+              >
+                <EyeOff size={18} aria-hidden="true" />
+                <span>Ẩn thẻ bài</span>
+              </button>
+
+              <RoleCardTips
+                role={role}
+                isOpen={isTipsOpen}
+                onToggle={() => setIsTipsOpen((prev) => !prev)}
+                panelId="qr-role-tips-panel"
+              />
+            </>
           ) : (
             <button
               type="button"

@@ -87,7 +87,10 @@
 }
 
 .cardViewport {
-  margin: 10px 0 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 10px 0 16px;
 }
 
 .actions {

@@ -59,10 +59,7 @@ export const ROLES: Role[] = [
     image: villagerImg,
     description:
       'Thành viên cơ bản của làng, không có năng lực đặc biệt vào ban đêm. Nhiệm vụ là suy luận, thảo luận và bỏ phiếu tìm ra Ma Sói.',
-    abilities: [
-      'Ngủ suốt ban đêm.',
-      'Ban ngày tham gia thảo luận và bỏ phiếu loại bỏ kẻ nghi ngờ là Ma Sói.',
-    ],
+    abilities: [],
     maxQuantity: null,
   },
   {

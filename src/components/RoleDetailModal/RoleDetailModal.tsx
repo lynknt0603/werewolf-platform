@@ -88,14 +88,16 @@ export function RoleDetailModal({ role, onClose }: RoleDetailModalProps) {
 
           <p className={styles.description}>{role.description}</p>
 
-          <div className={styles.section}>
-            <h3 className={styles.sectionTitle}>Chức năng &amp; Năng lực</h3>
-            <ul className={styles.list}>
-              {role.abilities.map((ability) => (
-                <li key={ability}>{ability}</li>
-              ))}
-            </ul>
-          </div>
+          {role.abilities.length > 0 && (
+            <div className={styles.section}>
+              <h3 className={styles.sectionTitle}>Chức năng &amp; Năng lực</h3>
+              <ul className={styles.list}>
+                {role.abilities.map((ability) => (
+                  <li key={ability}>{ability}</li>
+                ))}
+              </ul>
+            </div>
+          )}
 
           {role.notes && role.notes.length > 0 && (
             <div className={styles.section}>

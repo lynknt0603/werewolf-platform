@@ -70,32 +70,85 @@ describe('App Offline Pass-and-Play Flow', () => {
     expect(screen.queryByRole('heading', { name: 'Thiết lập bộ bài' })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Bộ thẻ bài' })).not.toBeInTheDocument();
 
-    // Trạng thái 1: Người chơi 01 úp bài, không có tên vai trò trong DOM
+    // Trạng thái 1: Người chơi 01 úp bài, không có tên vai trò trong DOM; 2 mũi tên đều bị khóa
     expect(screen.getByRole('heading', { name: 'Người chơi 01' })).toBeInTheDocument();
     expect(screen.getByText('1/2')).toBeInTheDocument();
     expect(screen.queryByText('Dân Làng')).not.toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: /Quay lại người chơi trước/i }),
+    ).toBeDisabled();
+    expect(
+      screen.getByRole('button', { name: /Chuyển người chơi tiếp theo/i }),
+    ).toBeDisabled();
 
-    // Trạng thái 2: Xem bài
+    // Trạng thái 2: Xem bài -> hiện tên vai trò; mục tips mặc định ẩn và nằm dưới nút Ẩn thẻ bài
     fireEvent.click(screen.getByRole('button', { name: /Xem thẻ bài/i }));
     expect(screen.getByRole('heading', { name: 'Dân Làng' })).toBeInTheDocument();
+    expect(screen.queryByText(/Thành viên cơ bản của làng/i)).not.toBeInTheDocument();
+    expect(screen.queryByText('Năng lực')).not.toBeInTheDocument();
 
-    // Trạng thái 3: Ẩn bài -> xóa nội dung bí mật khỏi DOM
-    fireEvent.click(screen.getByRole('button', { name: /Ẩn thẻ bài/i }));
+    const hideBtn = screen.getByRole('button', { name: /Ẩn thẻ bài/i });
+    const tipsToggle = screen.getByRole('button', { name: /Xem tips & chức năng/i });
+    expect(tipsToggle).toHaveAttribute('aria-expanded', 'false');
+    expect(
+      hideBtn.compareDocumentPosition(tipsToggle) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+
+    // Bấm nút tips -> hiện mô tả ngay bên dưới nút Ẩn thẻ bài (Dân Làng không có mục Năng lực)
+    fireEvent.click(tipsToggle);
+    expect(
+      screen.getByRole('button', { name: /Ẩn tips & chức năng/i }),
+    ).toHaveAttribute('aria-expanded', 'true');
+    const tipsRegion = screen.getByRole('region', { name: /Tips và chức năng của Dân Làng/i });
+    expect(tipsRegion).toBeInTheDocument();
+    expect(screen.getByText(/Thành viên cơ bản của làng/i)).toBeInTheDocument();
+    expect(screen.queryByText('Năng lực')).not.toBeInTheDocument();
+    expect(
+      hideBtn.compareDocumentPosition(tipsRegion) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+
+    // Đang mở bài -> cả 2 mũi tên trái/phải đều khóa
+    expect(
+      screen.getByRole('button', { name: /Chuyển người chơi tiếp theo/i }),
+    ).toBeDisabled();
+
+    // Trạng thái 3: Ẩn bài -> xóa nội dung bí mật & tips khỏi DOM, mở khóa mũi tên phải
+    fireEvent.click(hideBtn);
     expect(screen.queryByRole('heading', { name: 'Dân Làng' })).not.toBeInTheDocument();
+    expect(screen.queryByText(/Thành viên cơ bản của làng/i)).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: /Xem lại thẻ bài/i })).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: /Chuyển người chơi tiếp theo/i }),
+    ).toBeEnabled();
 
-    // Xem lại vẫn thấy đúng Dân Làng
+    // Xem lại vẫn thấy đúng Dân Làng và mục tips tự động quay về trạng thái ẩn mặc định
     fireEvent.click(screen.getByRole('button', { name: /Xem lại thẻ bài/i }));
     expect(screen.getByRole('heading', { name: 'Dân Làng' })).toBeInTheDocument();
+    expect(screen.queryByText(/Thành viên cơ bản của làng/i)).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: /Ẩn thẻ bài/i }));
 
-    // Chuyển người chơi 02 -> luôn bắt đầu ở trạng thái úp
+    // Bấm mũi tên phải sang Người chơi 02 -> luôn bắt đầu ở trạng thái úp, mở khóa mũi tên trái
     fireEvent.click(screen.getByRole('button', { name: /Chuyển người chơi tiếp theo/i }));
     expect(screen.getByRole('heading', { name: 'Người chơi 02' })).toBeInTheDocument();
     expect(screen.getByText('2/2')).toBeInTheDocument();
     expect(screen.queryByRole('heading', { name: 'Dân Làng' })).not.toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: /Quay lại người chơi trước/i }),
+    ).toBeEnabled();
+    expect(
+      screen.getByRole('button', { name: /Hoàn tất chia bài/i }),
+    ).toBeDisabled();
 
-    // Người chơi 02 xem -> ẩn -> hoàn tất
+    // Bấm mũi tên trái quay lại Người chơi 01 -> bài vẫn úp an toàn, mũi tên phải vẫn bật để quay lại
+    fireEvent.click(screen.getByRole('button', { name: /Quay lại người chơi trước/i }));
+    expect(screen.getByRole('heading', { name: 'Người chơi 01' })).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'Dân Làng' })).not.toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: /Chuyển người chơi tiếp theo/i }),
+    ).toBeEnabled();
+
+    // Quay lại Người chơi 02 rồi xem -> ẩn -> bấm mũi tên phải hoàn tất
+    fireEvent.click(screen.getByRole('button', { name: /Chuyển người chơi tiếp theo/i }));
     fireEvent.click(screen.getByRole('button', { name: /Xem thẻ bài/i }));
     fireEvent.click(screen.getByRole('button', { name: /Ẩn thẻ bài/i }));
     fireEvent.click(screen.getByRole('button', { name: /Hoàn tất chia bài/i }));
@@ -185,14 +238,20 @@ describe('App Offline Pass-and-Play Flow', () => {
     expect(screen.getByRole('heading', { name: 'Người chơi 02' })).toBeInTheDocument();
     expect(screen.queryByRole('heading', { name: 'Tiên Tri' })).not.toBeInTheDocument();
 
-    // Xem thẻ bài -> hiện Tiên Tri
+    // Xem thẻ bài -> hiện Tiên Tri, mục tips mặc định ẩn và mở được bên dưới nút Ẩn thẻ bài
     fireEvent.click(screen.getByRole('button', { name: /Xem thẻ bài/i }));
     expect(screen.getByRole('heading', { name: 'Tiên Tri' })).toBeInTheDocument();
+    expect(screen.queryByText('Năng lực')).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /Xem tips & chức năng/i }));
+    expect(screen.getByText('Năng lực')).toBeInTheDocument();
+    expect(screen.getByText('Lưu ý')).toBeInTheDocument();
 
-    // Ẩn thẻ bài -> ẩn khỏi DOM, có thể xem lại
+    // Ẩn thẻ bài -> ẩn khỏi DOM, xem lại thì tips mặc định ẩn lại
     fireEvent.click(screen.getByRole('button', { name: /Ẩn thẻ bài/i }));
     expect(screen.queryByRole('heading', { name: 'Tiên Tri' })).not.toBeInTheDocument();
+    expect(screen.queryByText('Năng lực')).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: /Xem lại thẻ bài/i }));
     expect(screen.getByRole('heading', { name: 'Tiên Tri' })).toBeInTheDocument();
+    expect(screen.queryByText('Năng lực')).not.toBeInTheDocument();
   });
 });

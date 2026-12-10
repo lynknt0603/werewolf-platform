@@ -128,6 +128,12 @@ export function useOfflineGame(options?: OfflineGameServiceOptions) {
     }
   }, [sync]);
 
+  const previousPlayer = useCallback(() => {
+    if (serviceRef.current!.previousPlayer()) {
+      sync();
+    }
+  }, [sync]);
+
   const nextPlayer = useCallback(() => {
     if (serviceRef.current!.nextPlayer()) {
       sync();
@@ -160,6 +166,7 @@ export function useOfflineGame(options?: OfflineGameServiceOptions) {
     hideCard,
     openQr,
     closeQr,
+    previousPlayer,
     nextPlayer,
     resetToSetup,
     startNewDeal,

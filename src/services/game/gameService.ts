@@ -14,7 +14,9 @@ export interface GamePublicState {
   cardViewState: CardViewState;
   visibleCard: VisibleCardPayload | null;
   isQrOpen: boolean;
+  canGoPreviousPlayer: boolean;
   canAdvancePlayer: boolean;
+  hasViewedCurrentPlayer: boolean;
   currentQrToken: string | null;
 }
 
@@ -33,6 +35,7 @@ export interface GameService {
   hideCard(): boolean;
   openQr(): boolean;
   closeQr(): boolean;
+  previousPlayer(): boolean;
   nextPlayer(): boolean;
   resetToSetup(): void;
   startNewDeal(): ValidationResult;

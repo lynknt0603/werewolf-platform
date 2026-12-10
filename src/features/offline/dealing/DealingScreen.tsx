@@ -1,8 +1,20 @@
-import { useState } from 'react';
-import { ArrowRight, Eye, EyeOff, QrCode, RotateCcw, X } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import {
+  ChevronLeft,
+  ChevronRight,
+  Eye,
+  EyeOff,
+  QrCode,
+  RotateCcw,
+  X,
+} from 'lucide-react';
 import { CardBack } from '../../../components/CardBack/CardBack';
 import { QrCardDisplay } from '../../../components/QrCardDisplay/QrCardDisplay';
-import { RoleCard } from '../../../components/RoleCard/RoleCard';
+import {
+  RoleCardArtwork,
+  RoleCardSummary,
+  RoleCardTips,
+} from '../../../components/RoleCard/RoleCard';
 import type { CardViewState, VisibleCardPayload } from '../../../types/game';
 import styles from './DealingScreen.module.css';
 
@@ -13,12 +25,15 @@ interface DealingScreenProps {
   visibleCard: VisibleCardPayload | null;
   offlineQrEnabled: boolean;
   isQrOpen: boolean;
+  canGoPreviousPlayer: boolean;
   canAdvancePlayer: boolean;
+  hasViewedCurrentPlayer: boolean;
   currentQrToken: string | null;
   onReveal: () => void;
   onHide: () => void;
   onOpenQr: () => void;
   onCloseQr: () => void;
+  onPreviousPlayer: () => void;
   onNextPlayer: () => void;
   onCancelDeal: () => void;
 }
@@ -30,16 +45,20 @@ export function DealingScreen({
   visibleCard,
   offlineQrEnabled,
   isQrOpen,
+  canGoPreviousPlayer,
   canAdvancePlayer,
+  hasViewedCurrentPlayer,
   currentQrToken,
   onReveal,
   onHide,
   onOpenQr,
   onCloseQr,
+  onPreviousPlayer,
   onNextPlayer,
   onCancelDeal,
 }: DealingScreenProps) {
   const [confirmCancel, setConfirmCancel] = useState(false);
+  const [isTipsOpen, setIsTipsOpen] = useState(false);
 
   const playerNumber = currentIndex + 1;
   const formattedPlayer = String(playerNumber).padStart(2, '0');
@@ -57,6 +76,18 @@ export function DealingScreen({
   const nextLabel = isLastPlayer
     ? 'Hoàn tất chia bài'
     : 'Chuyển người chơi tiếp theo';
+
+  // Always reset tips panel back to hidden whenever the card is hidden or player switches
+  useEffect(() => {
+    if (!isRevealing) {
+      setIsTipsOpen(false);
+    }
+  }, [isRevealing, currentIndex]);
+
+  const showHiddenInstruction =
+    !showingQr &&
+    !isRevealing &&
+    (cardViewState === 'hidden' || hasViewedCurrentPlayer);
 
   return (
     <section className={styles.screen} aria-label="Chia bài cho người chơi">
@@ -122,29 +153,71 @@ export function DealingScreen({
               Hãy ghi nhớ vai trò của bạn, sau đó bấm Ẩn thẻ bài.
             </p>
           )}
-          {!showingQr && cardViewState === 'hidden' && (
+          {showHiddenInstruction && (
             <p className={styles.instruction}>
-              Lá bài đã được ẩn an toàn. Xem lại hoặc chuyển cho người kế tiếp.
+              {isLastPlayer
+                ? 'Lá bài đã được ẩn an toàn. Xem lại hoặc bấm mũi tên phải để hoàn tất chia bài.'
+                : 'Lá bài đã được ẩn an toàn. Xem lại hoặc bấm mũi tên phải để chuyển lượt.'}
             </p>
           )}
         </header>
 
         <div className={styles.cardViewport}>
-          {showingQr ? (
-            <QrCardDisplay
-              token={currentQrToken}
-              playerNumber={playerNumber}
-            />
-          ) : isRevealing ? (
-            <RoleCard role={visibleCard.role} />
-          ) : (
-            <CardBack
-              label={
-                cardViewState === 'hidden'
-                  ? `Lá bài của Người chơi ${formattedPlayer} đã được ẩn`
-                  : `Lá bài úp của Người chơi ${formattedPlayer}`
-              }
-            />
+          <div className={styles.cardCarousel}>
+            <button
+              type="button"
+              className={`${styles.sideNavBtn} ${styles.sideNavPrev}`}
+              disabled={!canGoPreviousPlayer}
+              onClick={onPreviousPlayer}
+              aria-label="Quay lại người chơi trước"
+              title="Quay lại người chơi trước"
+            >
+              <ChevronLeft size={24} strokeWidth={2.2} aria-hidden="true" />
+              <span className={styles.sideNavCaption} aria-hidden="true">
+                Trước
+              </span>
+            </button>
+
+            <div className={styles.cardSlot}>
+              {showingQr ? (
+                <QrCardDisplay
+                  token={currentQrToken}
+                  playerNumber={playerNumber}
+                />
+              ) : isRevealing ? (
+                <RoleCardArtwork role={visibleCard.role} />
+              ) : (
+                <CardBack
+                  label={
+                    cardViewState === 'hidden' || hasViewedCurrentPlayer
+                      ? `Lá bài của Người chơi ${formattedPlayer} đã được ẩn`
+                      : `Lá bài úp của Người chơi ${formattedPlayer}`
+                  }
+                />
+              )}
+            </div>
+
+            <button
+              type="button"
+              className={`${styles.sideNavBtn} ${styles.sideNavNext} ${
+                canAdvancePlayer ? styles.sideNavReady : ''
+              }`}
+              disabled={!canAdvancePlayer}
+              onClick={onNextPlayer}
+              aria-label={nextLabel}
+              title={nextLabel}
+            >
+              <ChevronRight size={24} strokeWidth={2.2} aria-hidden="true" />
+              <span className={styles.sideNavCaption} aria-hidden="true">
+                {isLastPlayer ? 'Xong' : 'Tiếp'}
+              </span>
+            </button>
+          </div>
+
+          {isRevealing && (
+            <div className={styles.roleSummaryWrap}>
+              <RoleCardSummary role={visibleCard.role} />
+            </div>
           )}
         </div>
 
@@ -159,14 +232,6 @@ export function DealingScreen({
                 <EyeOff size={17} aria-hidden="true" />
                 <span>Ẩn QR</span>
               </button>
-              <button
-                type="button"
-                className={`${styles.actionBtn} ${styles.primaryBtn}`}
-                onClick={onNextPlayer}
-              >
-                <span>{nextLabel}</span>
-                <ArrowRight size={18} aria-hidden="true" />
-              </button>
             </div>
           )}
 
@@ -179,8 +244,17 @@ export function DealingScreen({
                 }`}
                 onClick={onReveal}
               >
-                <Eye size={18} aria-hidden="true" />
-                <span>Xem thẻ bài</span>
+                {hasViewedCurrentPlayer ? (
+                  <>
+                    <RotateCcw size={17} aria-hidden="true" />
+                    <span>Xem lại thẻ bài</span>
+                  </>
+                ) : (
+                  <>
+                    <Eye size={18} aria-hidden="true" />
+                    <span>Xem thẻ bài</span>
+                  </>
+                )}
               </button>
 
               {offlineQrEnabled && (
@@ -193,21 +267,10 @@ export function DealingScreen({
                   <span>Xem QR</span>
                 </button>
               )}
-
-              {canAdvancePlayer && (
-                <button
-                  type="button"
-                  className={`${styles.actionBtn} ${styles.primaryBtn}`}
-                  onClick={onNextPlayer}
-                >
-                  <span>{nextLabel}</span>
-                  <ArrowRight size={18} aria-hidden="true" />
-                </button>
-              )}
             </div>
           )}
 
-          {!showingQr && cardViewState === 'revealing' && (
+          {isRevealing && (
             <div className={styles.hiddenActions}>
               <button
                 type="button"
@@ -217,6 +280,13 @@ export function DealingScreen({
                 <EyeOff size={18} aria-hidden="true" />
                 <span>Ẩn thẻ bài</span>
               </button>
+
+              <RoleCardTips
+                role={visibleCard.role}
+                isOpen={isTipsOpen}
+                onToggle={() => setIsTipsOpen((prev) => !prev)}
+                panelId={`dealing-tips-${visibleCard.instanceId}`}
+              />
 
               {offlineQrEnabled && (
                 <button
@@ -252,15 +322,6 @@ export function DealingScreen({
                   <span>Xem QR</span>
                 </button>
               )}
-
-              <button
-                type="button"
-                className={`${styles.actionBtn} ${styles.primaryBtn}`}
-                onClick={onNextPlayer}
-              >
-                <span>{nextLabel}</span>
-                <ArrowRight size={18} aria-hidden="true" />
-              </button>
             </div>
           )}
         </div>

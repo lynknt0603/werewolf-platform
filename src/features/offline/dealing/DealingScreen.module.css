@@ -134,7 +134,108 @@
 }
 
 .cardViewport {
-  margin: 10px 0 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 10px 0 16px;
+}
+
+.cardCarousel {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+}
+
+.cardSlot {
+  min-width: 0;
+}
+
+.sideNavBtn {
+  width: 42px;
+  min-height: 76px;
+  padding: 8px 4px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-color);
+  background-color: var(--bg-item);
+  color: var(--ink-primary);
+  cursor: pointer;
+  flex-shrink: 0;
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease,
+    color 0.15s ease,
+    opacity 0.15s ease,
+    transform 0.12s ease,
+    box-shadow 0.15s ease;
+}
+
+.sideNavBtn:active:not(:disabled) {
+  transform: scale(0.95);
+}
+
+.sideNavBtn:disabled {
+  opacity: 0.26;
+  cursor: not-allowed;
+  background-color: var(--bg-surface);
+  color: var(--ink-muted);
+}
+
+@media (hover: hover) {
+  .sideNavBtn:hover:not(:disabled) {
+    border-color: var(--slate-blue);
+    background-color: var(--bg-item-hover);
+  }
+}
+
+.sideNavReady {
+  border-color: var(--accent-red);
+  background-color: var(--accent-red);
+  color: #ffffff;
+  box-shadow: 0 6px 18px rgba(184, 71, 49, 0.34);
+}
+
+.sideNavReady:active:not(:disabled) {
+  background-color: #9e3b27;
+}
+
+@media (hover: hover) {
+  .sideNavReady:hover:not(:disabled) {
+    border-color: var(--accent-red-hover);
+    background-color: var(--accent-red-hover);
+  }
+}
+
+.sideNavCaption {
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  line-height: 1;
+}
+
+@media (min-width: 420px) {
+  .cardCarousel {
+    gap: 12px;
+  }
+
+  .sideNavBtn {
+    width: 48px;
+    min-height: 84px;
+  }
+
+  .sideNavCaption {
+    font-size: 10px;
+  }
+}
+
+.roleSummaryWrap {
+  width: 100%;
 }
 
 .actions {

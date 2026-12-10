@@ -281,6 +281,61 @@ describe('OfflineGameService & Deck Rules', () => {
     });
   });
 
+  it('cho phép quay lại người chơi trước khi bài đang úp và luôn giữ lá bài ở trạng thái úp', () => {
+    const service = new OfflineGameService({
+      initialQuantities: {
+        ...createEmptyQuantities(),
+        villager: 1,
+        werewolf: 1,
+        seer: 1,
+      },
+    });
+
+    service.startDealing();
+
+    // Người chơi 1 không thể quay lại người trước
+    expect(service.getState().canGoPreviousPlayer).toBe(false);
+    expect(service.previousPlayer()).toBe(false);
+
+    // Người chơi 1 xem -> ẩn -> chuyển sang người chơi 2
+    expect(service.revealCard()).toBe(true);
+    const player1Card = service.getState().visibleCard;
+    expect(service.hideCard()).toBe(true);
+    expect(service.nextPlayer()).toBe(true);
+
+    // Người chơi 2 đang mở bài -> không được quay lại khi chưa ẩn
+    expect(service.getState().canGoPreviousPlayer).toBe(true);
+    expect(service.revealCard()).toBe(true);
+    expect(service.getState().canGoPreviousPlayer).toBe(false);
+    expect(service.previousPlayer()).toBe(false);
+
+    // Người chơi 2 ẩn bài -> quay lại người chơi 1 thành công và bài luôn úp
+    expect(service.hideCard()).toBe(true);
+    expect(service.previousPlayer()).toBe(true);
+
+    const backToPlayer1 = service.getState();
+    expect(backToPlayer1.currentIndex).toBe(0);
+    expect(backToPlayer1.cardViewState).toBe('unrevealed');
+    expect(backToPlayer1.visibleCard).toEqual({
+      visible: false,
+      playerNumber: 1,
+      cardViewState: 'unrevealed',
+    });
+    expect(backToPlayer1.hasViewedCurrentPlayer).toBe(true);
+    expect(backToPlayer1.canAdvancePlayer).toBe(true);
+
+    // Xem lại vẫn đúng lá bài ban đầu của Người chơi 1
+    expect(service.revealCard()).toBe(true);
+    expect(service.getState().visibleCard).toEqual(player1Card);
+    expect(service.hideCard()).toBe(true);
+
+    // Đi tiếp sang người chơi 2 vẫn nhớ người chơi 2 đã xem trước đó
+    expect(service.nextPlayer()).toBe(true);
+    expect(service.getState().currentIndex).toBe(1);
+    expect(service.getState().cardViewState).toBe('unrevealed');
+    expect(service.getState().canAdvancePlayer).toBe(true);
+  });
+
   it('kết thúc chia bài khi tất cả người chơi đã nhận bài và xóa dữ liệu phân phối', () => {
     const service = new OfflineGameService({
       initialQuantities: {

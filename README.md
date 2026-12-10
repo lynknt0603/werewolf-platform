@@ -20,8 +20,8 @@ A mobile-first Progressive Web App (PWA) for secret role dealing in in-person **
 
 ### Privacy-First Pass-and-Play Dealing
 - **Unbiased Shuffling:** Uses Fisher–Yates backed by Web Crypto (`crypto.getRandomValues`, with `Math.random` fallback) and assigns each dealt card a unique `instanceId`.
-- **Zero-Leak DOM Rendering:** Role artwork, names, and abilities are never mounted in the DOM while a card is `unrevealed` or `hidden`.
-- **Enforced Turn Flow:** Players cannot advance until the current card has been revealed and hidden (or its personal QR has been opened), cannot backtrack to previous players, and always receive the next turn face-down. The role library tab is locked for the duration of a deal.
+- **Zero-Leak DOM Rendering:** Role artwork, names, and abilities are never mounted in the DOM while a card is `unrevealed` or `hidden`. When revealed, role descriptions, abilities, and notes live inside a collapsed-by-default tips drawer beneath the **Hide Card** button so the primary hide action remains immediately reachable on mobile screens.
+- **Enforced Turn Flow:** Left/right carousel arrows flank the card for stepping between previous and next players while locked during active reveals. Players cannot advance past an unviewed seat until its card is hidden (or its personal QR has been opened), and navigating back or forward always presents cards face-down. The role library tab is locked for the duration of a deal.
 - **Background Auto-Hide Guard:** Listens to `visibilitychange` and `window.blur` to immediately conceal any exposed card when switching apps/tabs or locking the screen.
 - **Ephemeral Session Memory:** The shuffled deck is wiped from memory as soon as dealing completes or is canceled.
 
